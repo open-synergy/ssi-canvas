@@ -10,6 +10,10 @@ class StockRule(models.Model):
     _inherit = ["stock.rule"]
 
     def _get_custom_move_fields(self):
+        """Add the sales canvas lines to the fields copied to stock moves.
+
+        :return: list of field names
+        """
         _super = super(StockRule, self)
         result = _super._get_custom_move_fields()
         result += [
@@ -28,6 +32,12 @@ class StockRule(models.Model):
         company_id,
         values,
     ):
+        """Carry the sales canvas lines of the destination moves to the new move.
+
+        The parameters are those of the core method.
+
+        :return: dictionary of ``stock.move`` values
+        """
         _super = super(StockRule, self)
         result = _super._get_stock_move_values(
             product_id,

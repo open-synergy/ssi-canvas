@@ -2,10 +2,16 @@
 # Copyright 2023 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class SaleCanvasType(models.Model):
+    """Sales canvas type.
+
+    It restricts the warehouses, routes, locations, products, and pricelists
+    a canvas may use, and sets the sales order type of its sales orders.
+    """
+
     _name = "sale_canvas_type"
     _description = "Sale Canvas Type"
     _inherit = [
@@ -46,6 +52,14 @@ class SaleCanvasType(models.Model):
     _res_currency_m2o_configurator_insert_form_element_ok = True
     _res_currency_m2o_configurator_form_xpath = "//page[@name='pricelist']"
 
+    sale_order_type_id = fields.Many2one(
+        comodel_name="sale_order_type",
+        string="Sale Order Type",
+        required=True,
+        ondelete="restrict",
+        default=lambda self: self._default_sale_order_type_id(),
+        help="Type of the sales orders created from the canvas realization.",
+    )
     inbound_warehouse_ids = fields.Many2many(
         relation="rel_sale_canvas_type_2_inbound_warehouse",
         column1="type_id",
@@ -101,3 +115,11 @@ class SaleCanvasType(models.Model):
         column1="type_id",
         column2="pricelist_id",
     )
+
+    @api.model
+    def _default_sale_order_type_id(self):
+        """Return the default sales order type.
+
+        :return: the normal sales order type, or ``None`` when it is missing
+        """
+        return self.env.ref("ssi_sale.sale_order_type_normal", raise_if_not_found=False)

@@ -10,6 +10,7 @@
     "license": "AGPL-3",
     "installable": True,
     "depends": [
+        "web_tour",
         "ssi_stock",
         "ssi_sale",
         "ssi_master_data_mixin",
@@ -42,6 +43,7 @@
         "data/policy_template_data.xml",
         "data/approval_template_data.xml",
         "menu.xml",
+        "views/assets.xml",
         "views/sale_canvas_type_views.xml",
         "views/sale_canvas_views.xml",
         "data/ir_actions_server_data.xml",
