@@ -12,12 +12,14 @@
     "license": "AGPL-3",
     "installable": True,
     "depends": [
+        "web_tour",
         "ssi_sale_canvas",
         "ssi_operating_unit_mixin",
     ],
     "data": [
         "security/res_group/sale_canvas.xml",
         "security/ir_rule/sale_canvas.xml",
-        "view/sale_canvas.xml",
+        "views/assets.xml",
+        "views/sale_canvas.xml",
     ],
 }

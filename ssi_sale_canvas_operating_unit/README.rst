@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 ============================
 Sale Canvas + Operating Unit
 ============================
@@ -30,6 +34,14 @@ Extends ``sale_canvas`` with ``mixin.single_operating_unit``, adding the
 
 .. contents::
    :local:
+
+Usage
+=====
+
+Work Instruction
+~~~~~~~~~~~~~~~~
+
+* `Create Sales Canvas <docs/sale_canvas/01-create.html>`_
 
 Bug Tracker
 ===========
