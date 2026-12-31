@@ -72,7 +72,8 @@ odoo.define("ssi_sale_canvas.sale_canvas_tour", function (require) {
             },
             {
                 content: "Pick the Currency",
-                trigger: ".ui-autocomplete .ui-menu-item a:contains(USD)",
+                trigger:
+                    ".ui-autocomplete .ui-menu-item a:contains(USD):not(:contains(Create))",
                 in_modal: false,
             },
             {

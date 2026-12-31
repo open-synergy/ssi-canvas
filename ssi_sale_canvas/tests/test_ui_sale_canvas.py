@@ -73,13 +73,29 @@ class TestUiSaleCanvas(HttpSavepointCase):
 
     @classmethod
     def _create_type(cls, name, code):
-        """Create a canvas type that allows every record.
+        """Create a canvas type limited to the tour records.
+
+        The default selection allows records of every company, which the
+        record rules then hide from the ``admin`` tour session.
 
         :param name: name of the type
         :param code: code of the type
         :return: ``sale_canvas_type`` record
         """
-        return cls.env["sale_canvas_type"].create({"name": name, "code": code})
+        allowed = {
+            "inbound_warehouse": cls.warehouse,
+            "outbound_warehouse": cls.warehouse,
+            "inbound_location": cls.warehouse.lot_stock_id,
+            "outbound_location": cls.warehouse.lot_stock_id,
+            "inbound_route": cls.route_in,
+            "outbound_route": cls.route_out,
+            "route": cls.route_sales,
+        }
+        values = {"name": name, "code": code}
+        for key, records in allowed.items():
+            values[key + "_selection_method"] = "manual"
+            values[key + "_ids"] = [(6, 0, records.ids)]
+        return cls.env["sale_canvas_type"].create(values)
 
     @classmethod
     def _create_canvas(cls, type_name, code):
