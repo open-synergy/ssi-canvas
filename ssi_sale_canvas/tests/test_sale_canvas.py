@@ -9,5 +9,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSaleCanvas(YamlTransactionCase):
+    """Test the sales canvas models."""
+
     def test_sale_canvas(self):
+        """Run the sales canvas scenarios."""
         self.run_yaml_scenario("test_data_sale_canvas.yaml")

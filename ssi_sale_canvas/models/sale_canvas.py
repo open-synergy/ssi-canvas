@@ -8,6 +8,12 @@ from odoo.addons.ssi_decorator import ssi_decorator
 
 
 class SaleCanvas(models.Model):
+    """Sales canvas document.
+
+    A salesperson takes goods out of a warehouse to a canvas location, sells
+    them to partners recorded as realizations, and returns the remainder.
+    """
+
     _name = "sale_canvas"
     _description = "Sales Canvas"
     _inherit = [
@@ -329,6 +335,10 @@ class SaleCanvas(models.Model):
 
     @api.model
     def _default_date(self):
+        """Return the default canvas date.
+
+        :return: today's date
+        """
         return fields.Date.today()
 
     @api.depends(
@@ -336,6 +346,10 @@ class SaleCanvas(models.Model):
         "qty_delivered",
     )
     def _compute_percent_delivered(self):
+        """Compute the ratio of the canvas quantity to the delivered quantity.
+
+        The result is zero when nothing has been delivered.
+        """
         for record in self:
             try:
                 result = record.uom_quantity / record.qty_delivered
@@ -349,6 +363,10 @@ class SaleCanvas(models.Model):
         "qty_delivered",
     )
     def _compute_percent_finished(self):
+        """Compute the received plus sold share of the delivered quantity.
+
+        The result is zero when nothing has been delivered.
+        """
         for record in self:
             try:
                 result = (record.qty_received + record.qty_sold) / record.qty_delivered
@@ -361,6 +379,7 @@ class SaleCanvas(models.Model):
         "state",
     )
     def _compute_deliver_ok(self):
+        """Flag an open canvas that still has quantity to deliver."""
         for record in self:
             result = False
 
@@ -374,6 +393,7 @@ class SaleCanvas(models.Model):
         "state",
     )
     def _compute_receipt_ok(self):
+        """Flag an open canvas that still has quantity to receive."""
         for record in self:
             result = False
 
@@ -389,6 +409,7 @@ class SaleCanvas(models.Model):
         "state",
     )
     def _compute_resolve_ok(self):
+        """Flag a canvas whose whole quantity is either sold or received back."""
         for record in self:
             result = False
             if record.uom_quantity - record.qty_sold - record.qty_received == 0.0:
@@ -400,6 +421,7 @@ class SaleCanvas(models.Model):
         "line_ids.uom_quantity",
     )
     def _compute_uom_quantity(self):
+        """Total the canvas quantity of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -411,6 +433,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_to_receive",
     )
     def _compute_qty_to_receipt(self):
+        """Total the quantity to receive of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -422,6 +445,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_sold",
     )
     def _compute_qty_sold(self):
+        """Total the sold quantity of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -433,6 +457,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_to_sell",
     )
     def _compute_qty_to_sell(self):
+        """Total the quantity to sell of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -444,6 +469,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_to_deliver",
     )
     def _compute_qty_to_deliver(self):
+        """Total the quantity to deliver of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -455,6 +481,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_received",
     )
     def _compute_qty_received(self):
+        """Total the received quantity of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -466,6 +493,7 @@ class SaleCanvas(models.Model):
         "line_ids.qty_delivered",
     )
     def _compute_qty_delivered(self):
+        """Total the delivered quantity of the lines."""
         for record in self:
             result = 0.0
             for line in record.line_ids:
@@ -474,6 +502,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_product_ids(self):
+        """Compute the products allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -488,6 +517,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_currency_ids(self):
+        """Compute the currencies allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -502,6 +532,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_product_category_ids(self):
+        """Compute the product categories allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -516,6 +547,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_pricelist_ids(self):
+        """Compute the pricelists allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -530,6 +562,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_inbound_warehouse_ids(self):
+        """Compute the inbound warehouses allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -544,6 +577,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_inbound_route_ids(self):
+        """Compute the inbound routes allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -558,6 +592,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_route_ids(self):
+        """Compute the sales routes allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -572,6 +607,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_outbound_route_ids(self):
+        """Compute the outbound routes allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -586,6 +622,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id", "inbound_warehouse_id")
     def _compute_allowed_inbound_location_ids(self):
+        """Compute the inbound locations allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -600,6 +637,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id")
     def _compute_allowed_outbound_warehouse_ids(self):
+        """Compute the outbound warehouses allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -614,6 +652,7 @@ class SaleCanvas(models.Model):
 
     @api.depends("type_id", "outbound_warehouse_id")
     def _compute_allowed_outbound_location_ids(self):
+        """Compute the outbound locations allowed by the canvas type."""
         for record in self:
             result = False
             if record.type_id:
@@ -678,31 +717,45 @@ class SaleCanvas(models.Model):
         "type_id",
     )
     def onchange_policy_template_id(self):
+        """Set the policy template that matches the canvas."""
         template_id = self._get_template_policy()
         self.policy_template_id = template_id
 
     def action_create_delivery(self):
+        """Create the canvas out deliveries of each record."""
         for record in self.sudo():
             record._02_create_delivery()
 
     def action_create_receipt(self):
+        """Create the canvas in receipts of each record."""
         for record in self.sudo():
             record._create_receipt()
 
     def action_create_realization_detail(self):
+        """Regenerate the realization details of each record."""
         for record in self.sudo():
             record._create_realization_detail()
 
     def action_create_sale_order(self):
+        """Create or update the sales orders of the realizations.
+
+        The ``force_update`` context skips the sales order line consistency check
+        while the orders are written.
+        """
         for record in self.sudo():
             record.with_context(force_update=True)._create_sale_order()
 
     def _create_sale_order(self):
+        """Create the sales order of every realization header."""
         self.ensure_one()
         for header in self.realization_header_ids:
             header._create_sale_order()
 
     def _create_realization_detail(self):
+        """Replace the realization details of the canvas.
+
+        Existing details are removed and new ones are generated per header.
+        """
         self.ensure_one()
         self.realization_line_ids.unlink()
         for realization_header in self.realization_header_ids:
@@ -710,6 +763,10 @@ class SaleCanvas(models.Model):
 
     @ssi_decorator.post_open_action()
     def _01_create_procurement_group(self):
+        """Create the procurement group of the canvas after it is opened.
+
+        Nothing is done when the canvas already has a procurement group.
+        """
         self.ensure_one()
 
         if self.procurement_group_id:
@@ -724,6 +781,10 @@ class SaleCanvas(models.Model):
         )
 
     def _prepare_create_procurement_group(self):
+        """Prepare the values of the procurement group.
+
+        :return: dictionary of ``procurement.group`` values
+        """
         self.ensure_one()
         return {
             "name": self.name,
@@ -731,18 +792,21 @@ class SaleCanvas(models.Model):
 
     @ssi_decorator.post_open_action()
     def _02_create_delivery(self):
+        """Procure the delivery of every line after the canvas is opened."""
         self.ensure_one()
         for line in self.line_ids:
             line._create_delivery()
 
     @ssi_decorator.post_terminate_action()
     def _02_cancel_sale_order(self):
+        """Cancel the sales orders after the canvas is terminated."""
         self.ensure_one()
         for header in self.realization_header_ids:
             header._cancel_sale_order()
 
     @ssi_decorator.post_terminate_action()
     def _cancel_pickings(self):
+        """Cancel the unfinished pickings after the canvas is terminated."""
         self.ensure_one()
 
         if not self.procurement_group_id:
@@ -754,6 +818,7 @@ class SaleCanvas(models.Model):
             picking.action_cancel()
 
     def _create_receipt(self):
+        """Procure the receipt of every line."""
         self.ensure_one()
         for line in self.line_ids:
             line._create_receipt()
@@ -771,6 +836,7 @@ class SaleCanvas(models.Model):
             "restart_ok",
             "restart_approval_ok",
             "manual_number_ok",
+            "done_ok",
         ]
         res += policy_field
         return res

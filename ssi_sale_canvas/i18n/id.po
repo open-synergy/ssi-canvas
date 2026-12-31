@@ -1158,6 +1158,11 @@ msgid "Sale Canvas Type"
 msgstr ""
 
 #. module: ssi_sale_canvas
+#: model:ir.model.fields,field_description:ssi_sale_canvas.field_sale_canvas_type__sale_order_type_id
+msgid "Sale Order Type"
+msgstr "Jenis Pesanan Penjualan"
+
+#. module: ssi_sale_canvas
 #: model:ir.model.fields,field_description:ssi_sale_canvas.field_sale_canvas__sale_team_id
 msgid "Sale Team"
 msgstr ""
@@ -1328,6 +1333,11 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_sale_canvas.field_sale_canvas_type__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr ""
+
+#. module: ssi_sale_canvas
+#: model:ir.model.fields,help:ssi_sale_canvas.field_sale_canvas_type__sale_order_type_id
+msgid "Type of the sales orders created from the canvas realization."
+msgstr "Jenis pesanan penjualan yang dibuat dari realisasi canvas."
 
 #. module: ssi_sale_canvas
 #: model:ir.ui.menu,name:ssi_sale_canvas.sale_canvas_type_menu

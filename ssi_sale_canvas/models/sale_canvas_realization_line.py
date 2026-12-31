@@ -7,6 +7,8 @@ from odoo.exceptions import ValidationError
 
 
 class SaleCanvasRealizationLine(models.Model):
+    """Product quantity of one canvas line sold to one realization partner."""
+
     _name = "sale_canvas_realization_line"
     _description = "Sales Canvas Realization Line"
     _inherit = [
@@ -76,6 +78,12 @@ class SaleCanvasRealizationLine(models.Model):
         "sale_line_uom_quantity",
     )
     def _sale_line_check(self):
+        """Keep the detail consistent with its sales order line.
+
+        The check is skipped with the ``force_update`` context.
+
+        :raises ValidationError: when the detail differs from the order line
+        """
         if self.env.context.get("force_update"):
             return False
         for rec in self:
@@ -91,6 +99,7 @@ class SaleCanvasRealizationLine(models.Model):
                 )
 
     def _create_sale_order_line(self):
+        """Create the sales order line of the detail and link it."""
         self.ensure_one()
         OrderLine = self.env["sale.order.line"]
         line = OrderLine.create(
@@ -103,6 +112,10 @@ class SaleCanvasRealizationLine(models.Model):
         )
 
     def _prepare_sale_order_line(self):
+        """Prepare the values of the sales order line.
+
+        :return: dictionary of ``sale.order.line`` values
+        """
         self.ensure_one()
         return {
             "order_id": self.realization_header_id.sale_id.id,

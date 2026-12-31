@@ -202,6 +202,14 @@
                         <field name="date" />
                         <field name="sale_id" />
                     </tree>
+                    <form>
+                        <group name="group_1" colspan="4" col="2">
+                            <field name="sequence" />
+                            <field name="partner_id" />
+                            <field name="date" />
+                            <field name="sale_id" />
+                        </group>
+                    </form>
                 </field>
                 <button
                         name="action_create_realization_detail"

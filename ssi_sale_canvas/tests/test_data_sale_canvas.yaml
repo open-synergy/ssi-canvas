@@ -19,8 +19,12 @@ scenarios:
           name:
             type: "value"
             expected: "Test Canvas Type"
+          sale_order_type_id:
+            type: "m2o"
+            expected: "REF: ssi_sale.sale_order_type_normal"
 
   - name: "Sale Canvas - Full lifecycle draft to open with procurement group"
+    options: {auto_refresh: true}
     steps:
       - step: "Setup - get default warehouse"
         action: "ref"
@@ -138,6 +142,20 @@ scenarios:
             type: "value"
             expected: false
 
+      - step: "Read every field of the canvas"
+        action: "call"
+        target: "canvas"
+        method: "read"
+
+      - step: "Assert done policy is computed"
+        action: "assert"
+        target: "canvas"
+        refresh: true
+        asserts:
+          done_ok:
+            type: "value"
+            expected: false
+
       - step: "Confirm canvas"
         action: "call"
         target: "canvas"
@@ -148,11 +166,6 @@ scenarios:
             type: "value"
             expected: "confirm"
 
-      - step: "Invalidate cache after confirm"
-        action: "call"
-        target: "canvas"
-        method: "invalidate_cache"
-
       - step: "Approve canvas to open"
         action: "call"
         target: "canvas"
@@ -162,11 +175,6 @@ scenarios:
           state:
             type: "value"
             expected: "open"
-
-      - step: "Invalidate cache after open"
-        action: "call"
-        target: "canvas"
-        method: "invalidate_cache"
 
       - step: "Assert canvas is open with procurement group"
         action: "assert"
@@ -180,6 +188,7 @@ scenarios:
             operator: "is_truthy"
 
   - name: "Sale Canvas - With lines and computed quantity aggregation"
+    options: {auto_refresh: true}
     steps:
       - step: "Setup - get default warehouse"
         action: "ref"
@@ -283,11 +292,6 @@ scenarios:
           uom_quantity: 5.0
           name: "Test Canvas Line 2"
 
-      - step: "Invalidate cache after line creation"
-        action: "call"
-        target: "canvas"
-        method: "invalidate_cache"
-
       - step: "Assert total uom_quantity aggregated from lines"
         action: "assert"
         target: "canvas"
@@ -322,6 +326,7 @@ scenarios:
             expected: 15.0
 
   - name: "Sale Canvas - Realization header creation"
+    options: {auto_refresh: true}
     steps:
       - step: "Setup - get default warehouse"
         action: "ref"
@@ -370,6 +375,14 @@ scenarios:
         xml_id: "uom.product_uom_unit"
         save_as: "uom_unit"
 
+      - step: "Setup - create sales order type"
+        action: "create"
+        model: "sale_order_type"
+        save_as: "order_type"
+        values:
+          name: "Test Canvas Sales Order Type"
+          code: "TSOTCV"
+
       - step: "Setup - create canvas type"
         action: "create"
         model: "sale_canvas_type"
@@ -377,6 +390,7 @@ scenarios:
         values:
           name: "Test Canvas Type Realization"
           code: "TCTREAL"
+          sale_order_type_id: "REC: order_type.id"
 
       - step: "Setup - create partner"
         action: "create"
@@ -434,22 +448,20 @@ scenarios:
         target: "canvas"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache after confirm"
-        action: "call"
-        target: "canvas"
-        method: "invalidate_cache"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve canvas to open"
         action: "call"
         target: "canvas"
         method: "action_approve_approval"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache after open"
-        action: "call"
-        target: "canvas"
-        method: "invalidate_cache"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
 
       - step: "Assert canvas is open"
         action: "assert"
@@ -474,6 +486,29 @@ scenarios:
           partner_id:
             type: "value"
             operator: "is_truthy"
+
+      - step: "Assert realization header is named after the partner"
+        action: "assert"
+        target: "realization_header"
+        refresh: true
+        asserts:
+          display_name:
+            type: "value"
+            expected: "Test Canvas Partner"
+
+      - step: "Create the sales order of the realization"
+        action: "call"
+        target: "realization_header"
+        method: "_create_sale_order"
+
+      - step: "Assert sales order uses the type of the canvas type"
+        action: "assert"
+        target: "realization_header"
+        refresh: true
+        asserts:
+          sale_id.type_id:
+            type: "m2o"
+            expected: "REC: order_type"
 
       - step: "Assert canvas has realization headers"
         action: "assert"

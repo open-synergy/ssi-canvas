@@ -41,6 +41,9 @@
                 <page name="inventory" string="Inventory">
                 </page>
             </xpath>
+            <xpath expr="//group[@name='group_1']/field[@name='code']" position="after">
+                <field name="sale_order_type_id" />
+            </xpath>
         </data>
     </field>
 </record>
